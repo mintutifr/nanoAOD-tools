@@ -29,6 +29,11 @@ def zeroFill(tree, brName, brObj, allowNonBool=False):
         b.ResetAddress()
 
 
+def nEvents(fh):
+    ev = fh.Get("Events")
+    return ev.GetEntries() if ev else 0
+
+
 fileHandles = []
 goFast = True
 for fn in files:
@@ -37,6 +42,18 @@ for fn in files:
     if fileHandles[-1].GetCompressionSettings() != fileHandles[0].GetCompressionSettings():
         goFast = False
         print("Disabling fast merging as inputs have different compressions")
+# Files with 0 Events lack the analysis branches and break the branch
+# back-filling. They are skipped for the Events tree only; their Runs and
+# LuminosityBlocks are still merged. Put a non-empty file first so the Events
+# template has the full branch set.
+emptyFiles = [fh for fh in fileHandles if nEvents(fh) == 0]
+for i, fh in enumerate(fileHandles):
+    if nEvents(fh) > 0:
+        fileHandles.insert(0, fileHandles.pop(i))
+        break
+print("%d file(s) with 0 Events: skipped for Events, kept for Runs/LuminosityBlocks" % len(emptyFiles))
+for fh in emptyFiles:
+    print("  0 Events: " + fh.GetName())
 of = ROOT.TFile(ofname, "recreate")
 if goFast:
     of.SetCompressionSettings(fileHandles[0].GetCompressionSettings())
@@ -53,6 +70,8 @@ for e in fileHandles[0].GetListOfKeys():
         obj = obj.CloneTree(-1, "fast" if goFast else "")
         branchNames = set([x.GetName() for x in obj.GetListOfBranches()])
     for fh in fileHandles[1:]:
+        if isTree and name == 'Events' and nEvents(fh) == 0:
+            continue  # empty Events tree: nothing to merge
         otherObj = fh.GetListOfKeys().FindObject(name).ReadObj()
         inputs.Add(otherObj)
         if isTree and obj.GetName() == 'Events':
