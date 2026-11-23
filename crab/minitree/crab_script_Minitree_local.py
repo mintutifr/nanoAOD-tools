@@ -83,9 +83,9 @@ for File in inputFiles: file_str +=File+" "
 if(args.ISDATA): print("\n python3 crab_script_Minitree_local.py  -d "+dataset+" -t "+args.tag +" -o "+args.out_dir+ " -n "+ args.lognum +" -p "+ file_str +" -data  &> "+args.out_dir+"log/log_"+args.lognum+".txt\n")
 else: print("\n python3 crab_script_Minitree_local.py  -d "+dataset+" -t "+args.tag +" -o "+args.out_dir+ " -n "+ args.lognum +" -p "+ file_str + "  &> "+args.out_dir+"log/log_"+args.lognum+".txt\n")
 if(('2016preVFP' in year) and args.ISDATA):
-		poststing = '_'+dataset.split("_")[1] # required to define the module of jme correction for data
+        poststing = '_'+dataset.split("_")[1] # required to define the module of jme correction for data
 else:
-	poststing = ""
+    poststing = ""
 
 
 
@@ -110,26 +110,26 @@ for evts in range(len(Events_split[:-1])):
     
     Met_filter_UL16 = " && (Flag_goodVertices && Flag_globalSuperTightHalo2016Filter && Flag_HBHENoiseFilter && Flag_HBHENoiseIsoFilter && Flag_EcalDeadCellTriggerPrimitiveFilter && Flag_BadPFMuonFilter && Flag_BadPFMuonDzFilter && Flag_eeBadScFilter)==1"
     Met_filter_UL17_UL18 = " && (Flag_goodVertices && Flag_globalSuperTightHalo2016Filter && Flag_HBHENoiseFilter && Flag_HBHENoiseIsoFilter && Flag_EcalDeadCellTriggerPrimitiveFilter && Flag_BadPFMuonFilter && Flag_BadPFMuonDzFilter && Flag_eeBadScFilter && Flag_ecalBadCalibFilter)==1"
-    if(year in ["UL2017", "UL2018"]): treecut = treecut+Met_filter_UL17_UL18	
+    if(year in ["UL2017", "UL2018"]): treecut = treecut+Met_filter_UL17_UL18    
     elif(year in ["UL2016preVFP", "UL2016postVFP"]): treecut = treecut+Met_filter_UL16
     
     if(args.ISDATA):
-    	minitreemodule = getattr(minitree,'MinitreeModuleConstr'+region+'_'+lep+'_data_'+year)
-    	jmeCorrection = getattr(JME, "jmeCorrectionsUL"+dataset.split('_')[0]+poststing+"_DATA_AK4CHS")
+        minitreemodule = getattr(minitree,'MinitreeModuleConstr'+region+'_'+lep+'_data_'+year)
+        jmeCorrection = getattr(JME, "jmeCorrectionsUL"+dataset.split('_')[0]+poststing+"_DATA_AK4CHS")
     else:
-    	minitreemodule = getattr(minitree,'MinitreeModuleConstr'+region+'_'+lep+'_mc_'+year)
-    	jmeCorrection = getattr(JME,'jmeCorrections'+year+'_MC_AK4CHS')
+        minitreemodule = getattr(minitree,'MinitreeModuleConstr'+region+'_'+lep+'_mc_'+year)
+        jmeCorrection = getattr(JME,'jmeCorrections'+year+'_MC_AK4CHS')
     
     if( (dataset in ['ttbar_SemiLeptonic','ttbar_FullyLeptonic']) and region == "2J1T1"):
-    	runmodules = [btvmodule(),minitreemodule(dataset),jmeCorrection(),hdampmodule(),geninfomodule()]
+        runmodules = [btvmodule(),minitreemodule(dataset),jmeCorrection(),hdampmodule(),geninfomodule()]
     elif((dataset in ['Tchannel' , 'Tbarchannel','tw_top', 'tw_antitop', 'Schannel']) and region == "2J1T1"):
-    	runmodules = [btvmodule(),minitreemodule(dataset),jmeCorrection(),geninfomodule()]
+        runmodules = [btvmodule(),minitreemodule(dataset),jmeCorrection(),geninfomodule()]
     elif('Run' in dataset):
-    	runmodules =[minitreemodule(),jmeCorrection()]
+        runmodules =[minitreemodule(),jmeCorrection()]
     elif(('QCDinspired' in dataset) or ('Gluonmove' in dataset) or ('TuneCP5' in dataset) or ('TuneCP5down' in dataset) or ('erdON' in dataset)):
-    	runmodules = [btvmodule(),minitreemodule(dataset)]
+        runmodules = [btvmodule(),minitreemodule(dataset)]
     else:
-    	runmodules = [btvmodule(),minitreemodule(dataset),jmeCorrection()]
+        runmodules = [btvmodule(),minitreemodule(dataset),jmeCorrection()]
     
     print('\n year : ',year)
     print('\n treecut : ',treecut)
@@ -141,10 +141,10 @@ for evts in range(len(Events_split[:-1])):
     print('--------------------')
 
     print(f'\n{Events_split[evts]}:{Events_split[evts+1]}')
-	
+    
     #treecut = treecut+f" && Entry$>={Events_split[evts]} && Entry$<{Events_split[evts+1]}"
     entry_cut = f"Entry$>={Events_split[evts]} && Entry$<{Events_split[evts+1]}"
-	treecut = f"{treecut} &&  {entry_cut}",
+    treecut = f"{treecut} && {entry_cut}"
     postfix = f"_{Events_split[evts]}_{Events_split[evts+1]}"
 
     print('\n entry range : ',entry_cut)
@@ -152,13 +152,13 @@ for evts in range(len(Events_split[:-1])):
     print('\n postfix : ',postfix)
 
     p=PostProcessor(args.out_dir,
-    	inputFiles,
-		treecut,
+        inputFiles,
+        treecut,
         postfix = postfix,
-		modules=runmodules,
+        modules=runmodules,
         outputbranchsel="keep_and_drop_"+lep+"_Minitree.txt",
-		provenance=True,
-		fwkJobReport=False,
-		jsonInput=runsAndLumis())
+        provenance=True,
+        fwkJobReport=False,
+        jsonInput=runsAndLumis())
     p.run()
 print("DONE")

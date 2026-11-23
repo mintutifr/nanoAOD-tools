@@ -27,3 +27,15 @@
 # python3 -u check_local_pooljob_status_V2.py -d /nfs/home/common/RUN2_UL/Minitree_trial/EIGHTEEN/2J1T1/ -s Mc_Nomi -l mu --run_missing
 # python3 -u check_local_pooljob_status_V2.py -d /nfs/home/common/RUN2_UL/Minitree_trial/EIGHTEEN/2J1T1/ -l mu  --data --run_missing
 ##############################
+
+python3 -u local_Minitree_UL_job_submission.py -y UL2017 -l el -r 2J1T1 -data --processing -j 60 -i /feynman/home/dphp/mk277705/work/top/Tree_crab_jvm/ -o /feynman/home/dphp/mk277705/work/top/MinitreeTree_crab_raw/ &> Mintree_processing_el_2J1T1_UL2017_data.out
+python3 -u local_Minitree_UL_job_submission.py -y UL2017 -l mu -r 2J1T1 -data --processing -j 60 -i /feynman/home/dphp/mk277705/work/top/Tree_crab_jvm/ -o /feynman/home/dphp/mk277705/work/top/MinitreeTree_crab_raw/ &> Mintree_processing_mu_2J1T1_UL2017_data.out
+
+python3 -u local_Minitree_UL_job_submission.py -y UL2017 -l el -r 2J1T0 -data --processing -j 60 -i /feynman/home/dphp/mk277705/work/top/Tree_crab_jvm/ -o /feynman/home/dphp/mk277705/work/top/MinitreeTree_crab_raw/ &> Mintree_processing_el_2J1T0_UL2017_data.out
+python3 -u local_Minitree_UL_job_submission.py -y UL2017 -l mu -r 2J1T0 -data --processing -j 60 -i /feynman/home/dphp/mk277705/work/top/Tree_crab_jvm/ -o /feynman/home/dphp/mk277705/work/top/MinitreeTree_crab_raw/ &> Mintree_processing_mu_2J1T0_UL2017_data.out
+
+python3 -u local_Minitree_UL_job_submission.py -y UL2017 -l el -r 2J1T1 -data --hadd -i /feynman/home/dphp/mk277705/work/top/Tree_crab_jvm/ -o /feynman/home/dphp/mk277705/work/top/MinitreeTree_crab_raw/ &> Mintree_processing_el_2J1T1_UL2017_data_hadd.out
+python3 -u local_Minitree_UL_job_submission.py -y UL2017 -l mu -r 2J1T1 -data --hadd -i /feynman/home/dphp/mk277705/work/top/Tree_crab_jvm/ -o /feynman/home/dphp/mk277705/work/top/MinitreeTree_crab_raw/ &> Mintree_processing_mu_2J1T1_UL2017_data_hadd.out
+
+python3 -u local_Minitree_UL_job_submission.py -y UL2017 -l el -r 2J1T0 -data --hadd -i /feynman/home/dphp/mk277705/work/top/Tree_crab_jvm/ -o /feynman/home/dphp/mk277705/work/top/MinitreeTree_crab_raw/ &> Mintree_processing_el_2J1T0_UL2017_data_hadd.out
+python3 -u local_Minitree_UL_job_submission.py -y UL2017 -l mu -r 2J1T0 -data --hadd -i /feynman/home/dphp/mk277705/work/top/Tree_crab_jvm/ -o /feynman/home/dphp/mk277705/work/top/MinitreeTree_crab_raw/ &> Mintree_processing_mu_2J1T0_UL2017_data_hadd.out

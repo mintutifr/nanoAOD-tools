@@ -66,3 +66,4 @@ if __name__ == '__main__':
 	print()
 	print(f"Files with non-zero '{args.TreeName}' entries ({len(nonzero_entry_files)}), space-separated:")
 	print(' '.join(nonzero_entry_files))
+	print(f"Total entries in '{args.TreeName}' across good files : ", total_entries)

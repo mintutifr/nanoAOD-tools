@@ -137,6 +137,7 @@ if __name__ == '__main__':
     parser.add_argument('-processing', '--processing', action="store_true", help="enbale this feature to process the files")
     parser.add_argument('-exclude_ttbar_fromhadd', '--exclude_ttbar_fromhadd', action="store_true", help="enbale this feature to exclude ttbar from hadd")
     parser.add_argument('-i', '--input_file_base', dest='input_file_base', type=str, default='/nfs/disk3/lokesh/Tree_crab_lok_jvm/', help="base dir of the JVM-preprocessed trees (output of run_jvm_preprocess.py)")
+    parser.add_argument('-j', '--ncores', dest='ncores', type=int, default=15, help="number of parallel processing jobs (cores) to use, default 15")
 
     args = parser.parse_args()
     Lep = args.lepton
@@ -152,6 +153,7 @@ if __name__ == '__main__':
     year_folder = {'UL2016preVFP': 'SIXTEEN_preVFP', 'UL2016postVFP': 'SIXTEEN_postVFP', 'UL2017': 'SEVENTEEN', 'UL2018': 'EIGHTEEN'}
     tag =   region+'_'+Lep + '_' + MC_Data + '_' + year
     Out_dir = args.out_dir
+    Input_file_BASE = args.input_file_base
     input_file_base_BASE = args.input_file_base   # must equal JVM_OUT_BASE in run_jvm_preprocess.py
     print(f'{Out_dir = }')
     print(f'{Input_file_BASE = }')
@@ -231,14 +233,14 @@ if __name__ == '__main__':
             #if(i==total_file_in_set): break #switch of test perpose take only two file and the scripts
 
     if(isprocessing):
-        # print(run_commands,"\n")
+        print(run_commands,"\n")
         total_num_cores = mp.cpu_count()
-        num_cores_Touse = 15
-        # print(f"running the processing commands in parallel using {num_cores_Touse} cores out of {total_num_cores}")
-        # pool = mp.Pool(processes=num_cores_Touse)
-        # pool.map(run_cmd, run_commands)
-        # del run_commands
-        # pool.close()
+        num_cores_Touse = args.ncores
+        print(f"running the processing commands in parallel using {num_cores_Touse} cores out of {total_num_cores}")
+        pool = mp.Pool(processes=num_cores_Touse)
+        pool.map(run_cmd, run_commands)
+        del run_commands
+        pool.close()
 
     if(ishadd):
         for Channel in Channels:
@@ -246,14 +248,14 @@ if __name__ == '__main__':
                 print(f"Skipping hadd for {Channel} as per exclude_ttbar_fromhadd flag","\n")
                 continue
             print(f"runing hadd for {Channel} ","\n")
-            # Hadd_N_createoutfile_cmd[Channel] = fix_hadd_cmd_with_split_postfix(Hadd_N_createoutfile_cmd[Channel], base_output_dir, Channel)
-            # #print("with real split postfixes:\n", Hadd_N_createoutfile_cmd[Channel])
-            # Hadded_out_file_name = 'Minitree_'+ Channel+'_'+region+'_'+Lep+ '.root '
-            # print("check if exists "+Out_dir + year_folder[year]+'/'+region+'/'+ Hadded_out_file_name)
-            # print(os.path.isfile(Out_dir + year_folder[year]+'/'+region+'/'+Hadded_out_file_name))
-            # if(os.path.isfile(Out_dir + year_folder[year]+'/'+region+'/'+Hadded_out_file_name)):
-            #     keyinput = input(Out_dir + year_folder[year]+'/'+region+'/'+Hadded_out_file_name+ '  is exit should delete and recreate enter "yes" other wise press eneter key i will skip the hadd command' )
-            #     if(keyinput=='yes'):os.system('rm ' + Out_dir + year_folder[year]+'/'+region+'/'+Hadded_out_file_name)
-            #     else: exit(0)
-            # print("runing....", Hadd_N_createoutfile_cmd[Channel],"\n")
-            # os.system(Hadd_N_createoutfile_cmd[Channel])
+            Hadd_N_createoutfile_cmd[Channel] = fix_hadd_cmd_with_split_postfix(Hadd_N_createoutfile_cmd[Channel], base_output_dir, Channel)
+            #print("with real split postfixes:\n", Hadd_N_createoutfile_cmd[Channel])
+            Hadded_out_file_name = 'Minitree_'+ Channel+'_'+region+'_'+Lep+ '.root '
+            print("check if exists "+Out_dir + year_folder[year]+'/'+region+'/'+ Hadded_out_file_name)
+            print(os.path.isfile(Out_dir + year_folder[year]+'/'+region+'/'+Hadded_out_file_name))
+            if(os.path.isfile(Out_dir + year_folder[year]+'/'+region+'/'+Hadded_out_file_name)):
+                keyinput = input(Out_dir + year_folder[year]+'/'+region+'/'+Hadded_out_file_name+ '  is exit should delete and recreate enter "yes" other wise press eneter key i will skip the hadd command' )
+                if(keyinput=='yes'):os.system('rm ' + Out_dir + year_folder[year]+'/'+region+'/'+Hadded_out_file_name)
+                else: exit(0)
+            print("runing....", Hadd_N_createoutfile_cmd[Channel],"\n")
+            os.system(Hadd_N_createoutfile_cmd[Channel])
