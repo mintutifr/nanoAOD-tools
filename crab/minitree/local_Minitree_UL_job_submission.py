@@ -208,7 +208,7 @@ if __name__ == '__main__':
        	Hadded_out_file_name = 'Minitree_'+ Channel+'_'+region+'_'+Lep+ '.root '
        	# print(in_files)
        	inputFiles = [i for i in in_files if i != '']
-       	Hadd_N_createoutfile_cmd[Channel] = 'python3 ../../scripts/haddnano.py ' + Out_dir +year_folder[year]+'/'+region+'/'+Hadded_out_file_name
+       	Hadd_N_createoutfile_cmd[Channel] = 'python3 -u ../../scripts/haddnano.py ' + Out_dir +year_folder[year]+'/'+region+'/'+Hadded_out_file_name
         i=0
        	if(MC_Data=="mc"): 
             commom_run_cmd = 'pwd; cmsenv; python3 -u crab_script_Minitree_local.py  -d ' + Channel + ' -t ' + tag + ' -o ' + local_script_output_dir

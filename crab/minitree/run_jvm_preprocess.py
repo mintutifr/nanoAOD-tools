@@ -28,9 +28,9 @@ year_folder = {'UL2016preVFP': 'SIXTEEN_preVFP', 'UL2016postVFP': 'SIXTEEN_postV
                'UL2017': 'SEVENTEEN', 'UL2018': 'EIGHTEEN'}
 
 # --- input / output base dirs (must match local_Minitree_UL_job_submission.py) ---
-MC_IN_BASE    = '/nfs/home/common/RUN2_UL/Tree_crab/'
-DATA_IN_BASE  = '/nfs/home/common/RUN2_UL/Tree_crab/'
-JVM_OUT_BASE  = '/nfs/disk3/lokesh/Tree_crab_lok_jvm/'     # <-- choose where step-1 output goes
+MC_IN_BASE    = '/drf/projets/cms/Mintu/top/Tree_crab/'
+DATA_IN_BASE  = '/feynman/home/dphp/mk277705/work/top/Tree_crab/'
+JVM_OUT_BASE  = '/drf/projets/cms/Mintu/top/Tree_crab_jvm/'     # <-- choose where step-1 output goes
 
 # --- loose preselection = OR of the el and mu triggers used in cut_strings.py ---
 TRIG = {
@@ -51,6 +51,22 @@ def presel_for(year):
 def run_worker(args):
     # imports here so the driver does not need ROOT / CMSSW python path
     from PhysicsTools.NanoAODTools.postprocessing.framework.postprocessor import PostProcessor
+    from PhysicsTools.NanoAODTools.postprocessing.framework import output as nano_output
+
+    # Fix the 2x file size at the source: FullOutput.write() normally re-copies the filled
+    # Events tree with CopyTree('1') into the same file, so the first copy's baskets stay on
+    # disk as dead space (~50% of the file). That re-copy is only needed for an output branch
+    # selection, which we do not use -> write the filled tree directly instead.
+    _orig_write = nano_output.FullOutput.write
+    def _write_once(self):
+        if self.outputbranchSelection:
+            return _orig_write(self)
+        nano_output.OutputTree.write(self)
+        for t in self._otherTrees.values():
+            t.Write()
+        for on, ov in self._otherObjects.items():
+            self._file.WriteTObject(ov, on)
+    nano_output.FullOutput.write = _write_once
     sys.path.insert(0, os.path.join(os.environ['CMSSW_BASE'],
                 'src/PhysicsTools/NanoAODTools/crab/minitree'))
     from jetVetoMapProducer import jetVetoMapProducer
@@ -68,7 +84,10 @@ def run_worker(args):
                       compression="LZMA:9",            # stored long-term -> better compression than LZ4
                       provenance=False, fwkJobReport=False)
     p.run()
-    shutil.move(os.path.join(tmp_dir, os.path.basename(args.infile)), final)  # atomic-ish: only complete files appear
+    tmp_out = os.path.join(tmp_dir, os.path.basename(args.infile))
+    print("size      : input", os.path.getsize(args.infile) // 10**6, "MB -> output",
+          os.path.getsize(tmp_out) // 10**6, "MB")
+    shutil.move(tmp_out, final)  # atomic-ish: only complete files appear
     print("JVM_DONE", final)
 
 
@@ -92,6 +111,7 @@ def run_driver(args):
         log = out_dir + '/log/jvm_' + os.path.basename(f).replace('.root', '.txt')
         cmds.append((out_dir, f"python3 -u {os.path.abspath(__file__)} --worker -y {args.year} "
                     f"-i {f} -o {out_dir}{' --no-presel' if args.no_presel else ''} &> {log}"))
+    if args.nfiles > 0: cmds = cmds[:args.nfiles]                     # test: only first N files
     print("jobs to run :", len(cmds))
     if args.dry: print("\n".join(c for _, c in cmds[:5])); return      # dry: write nothing
     for out_dir, _ in cmds: os.makedirs(out_dir + '/log', exist_ok=True)
@@ -107,6 +127,7 @@ if __name__ == '__main__':
     ap.add_argument('-l', '--lepton', default='', help="data only: el or mu (default both)")
     ap.add_argument('-c', '--channel', default='', help="MC only: one channel, e.g. ttbar_SemiLeptonic (default all)")
     ap.add_argument('-j', '--nproc', type=int, default=15)
+    ap.add_argument('-n', '--nfiles', type=int, default=0, help="run only the first N files (0 = all), for testing")
     ap.add_argument('--no-presel', action='store_true', help="store ALL events (no cut)")
     ap.add_argument('--dry', action='store_true', help="only print the commands")
     ap.add_argument('--worker', action='store_true')
