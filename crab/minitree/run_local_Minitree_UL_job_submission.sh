@@ -28,14 +28,33 @@
 # python3 -u check_local_pooljob_status_V2.py -d /nfs/home/common/RUN2_UL/Minitree_trial/EIGHTEEN/2J1T1/ -l mu  --data --run_missing
 ##############################
 
-python3 -u local_Minitree_UL_job_submission.py -y UL2017 -l el -r 2J1T1 -data --processing -j 60 -i /feynman/home/dphp/mk277705/work/top/Tree_crab_jvm/ -o /feynman/home/dphp/mk277705/work/top/MinitreeTree_crab_raw/ &> Mintree_processing_el_2J1T1_UL2017_data.out
-python3 -u local_Minitree_UL_job_submission.py -y UL2017 -l mu -r 2J1T1 -data --processing -j 60 -i /feynman/home/dphp/mk277705/work/top/Tree_crab_jvm/ -o /feynman/home/dphp/mk277705/work/top/MinitreeTree_crab_raw/ &> Mintree_processing_mu_2J1T1_UL2017_data.out
+## UL2017
 
-python3 -u local_Minitree_UL_job_submission.py -y UL2017 -l el -r 2J1T0 -data --processing -j 60 -i /feynman/home/dphp/mk277705/work/top/Tree_crab_jvm/ -o /feynman/home/dphp/mk277705/work/top/MinitreeTree_crab_raw/ &> Mintree_processing_el_2J1T0_UL2017_data.out
-python3 -u local_Minitree_UL_job_submission.py -y UL2017 -l mu -r 2J1T0 -data --processing -j 60 -i /feynman/home/dphp/mk277705/work/top/Tree_crab_jvm/ -o /feynman/home/dphp/mk277705/work/top/MinitreeTree_crab_raw/ &> Mintree_processing_mu_2J1T0_UL2017_data.out
+# python3 -u local_Minitree_UL_job_submission.py -y UL2017 -l el -r 2J1T1 -data --processing --hadd -j 60 -i /feynman/home/dphp/mk277705/work/top/Tree_crab_jvm/ -o /feynman/home/dphp/mk277705/work/top/MinitreeTree_raw/ &> Mintree_processing_el_2J1T1_UL2017_data.out
+# python3 -u local_Minitree_UL_job_submission.py -y UL2017 -l mu -r 2J1T1 -data --processing --hadd-j 60 -i /feynman/home/dphp/mk277705/work/top/Tree_crab_jvm/ -o /feynman/home/dphp/mk277705/work/top/MinitreeTree_raw/ &> Mintree_processing_mu_2J1T1_UL2017_data.out
 
-python3 -u local_Minitree_UL_job_submission.py -y UL2017 -l el -r 2J1T1 -data --hadd -i /feynman/home/dphp/mk277705/work/top/Tree_crab_jvm/ -o /feynman/home/dphp/mk277705/work/top/MinitreeTree_crab_raw/ &> Mintree_processing_el_2J1T1_UL2017_data_hadd.out
-python3 -u local_Minitree_UL_job_submission.py -y UL2017 -l mu -r 2J1T1 -data --hadd -i /feynman/home/dphp/mk277705/work/top/Tree_crab_jvm/ -o /feynman/home/dphp/mk277705/work/top/MinitreeTree_crab_raw/ &> Mintree_processing_mu_2J1T1_UL2017_data_hadd.out
+# python3 -u local_Minitree_UL_job_submission.py -y UL2017 -l el -r 2J1T0 -data --processing --hadd -j 60 -i /feynman/home/dphp/mk277705/work/top/Tree_crab_jvm/ -o /feynman/home/dphp/mk277705/work/top/MinitreeTree_raw/ &> Mintree_processing_el_2J1T0_UL2017_data.out
+# python3 -u local_Minitree_UL_job_submission.py -y UL2017 -l mu -r 2J1T0 -data --processing --hadd -j 60 -i /feynman/home/dphp/mk277705/work/top/Tree_crab_jvm/ -o /feynman/home/dphp/mk277705/work/top/MinitreeTree_raw/ &> Mintree_processing_mu_2J1T0_UL2017_data.out
 
-python3 -u local_Minitree_UL_job_submission.py -y UL2017 -l el -r 2J1T0 -data --hadd -i /feynman/home/dphp/mk277705/work/top/Tree_crab_jvm/ -o /feynman/home/dphp/mk277705/work/top/MinitreeTree_crab_raw/ &> Mintree_processing_el_2J1T0_UL2017_data_hadd.out
-python3 -u local_Minitree_UL_job_submission.py -y UL2017 -l mu -r 2J1T0 -data --hadd -i /feynman/home/dphp/mk277705/work/top/Tree_crab_jvm/ -o /feynman/home/dphp/mk277705/work/top/MinitreeTree_crab_raw/ &> Mintree_processing_mu_2J1T0_UL2017_data_hadd.out
+# python3 -u local_Minitree_UL_job_submission.py -y UL2017 -l el -r 2J0T1 -data --processing --hadd -j 60 -i /feynman/home/dphp/mk277705/work/top/Tree_crab_jvm/ -o /feynman/home/dphp/mk277705/work/top/MinitreeTree_raw/ &> Mintree_processing_el_2J0T1_UL2017_data_process_hadd.out
+# python3 -u local_Minitree_UL_job_submission.py -y UL2017 -l mu -r 2J0T1 -data --processing --hadd -j 60 -i /feynman/home/dphp/mk277705/work/top/Tree_crab_jvm/ -o /feynman/home/dphp/mk277705/work/top/MinitreeTree_raw/ &> Mintree_processing_mu_2J0T1_UL2017_data_process_hadd.out
+
+# python3 -u local_Minitree_UL_job_submission.py -y UL2017 -l el -r 2J0T0 -data --processing --hadd -j 60 -i /feynman/home/dphp/mk277705/work/top/Tree_crab_jvm/ -o /feynman/home/dphp/mk277705/work/top/MinitreeTree_raw/ &> Mintree_processing_el_2J0T0_UL2017_data_process_hadd.out
+# python3 -u local_Minitree_UL_job_submission.py -y UL2017 -l mu -r 2J0T0 -data --processing --hadd -j 60 -i /feynman/home/dphp/mk277705/work/top/Tree_crab_jvm/ -o /feynman/home/dphp/mk277705/work/top/MinitreeTree_raw/ &> Mintree_processing_mu_2J0T0_UL2017_data_process_hadd.out
+
+# python3 -u local_Minitree_UL_job_submission.py -y UL2017 -l el -r 3J1T1 -data --processing --hadd -j 60 -i /feynman/home/dphp/mk277705/work/top/Tree_crab_jvm/ -o /feynman/home/dphp/mk277705/work/top/MinitreeTree_raw/ &> Mintree_processing_el_3J1T1_UL2017_data_process_hadd.out
+# python3 -u local_Minitree_UL_job_submission.py -y UL2017 -l mu -r 3J1T1 -data --processing --hadd -j 60 -i /feynman/home/dphp/mk277705/work/top/Tree_crab_jvm/ -o /feynman/home/dphp/mk277705/work/top/MinitreeTree_raw/ &> Mintree_processing_mu_3J1T1_UL2017_data_process_hadd.out
+
+# python3 -u local_Minitree_UL_job_submission.py -y UL2017 -l el -r 3J1T0 -data --processing --hadd -j 60 -i /feynman/home/dphp/mk277705/work/top/Tree_crab_jvm/ -o /feynman/home/dphp/mk277705/work/top/MinitreeTree_raw/ &> Mintree_processing_el_3J1T0_UL2017_data_process_hadd.out
+# python3 -u local_Minitree_UL_job_submission.py -y UL2017 -l mu -r 3J1T0 -data --processing --hadd -j 60 -i /feynman/home/dphp/mk277705/work/top/Tree_crab_jvm/ -o /feynman/home/dphp/mk277705/work/top/MinitreeTree_raw/ &> Mintree_processing_mu_3J1T0_UL2017_data_process_hadd.out
+
+# python3 -u local_Minitree_UL_job_submission.py -y UL2017 -l el -r 3J2T1 -data --processing --hadd -j 60 -i /feynman/home/dphp/mk277705/work/top/Tree_crab_jvm/ -o /feynman/home/dphp/mk277705/work/top/MinitreeTree_raw/ &> Mintree_processing_el_3J2T1_UL2017_data_process_hadd.out
+# python3 -u local_Minitree_UL_job_submission.py -y UL2017 -l mu -r 3J2T1 -data --processing --hadd -j 60 -i /feynman/home/dphp/mk277705/work/top/Tree_crab_jvm/ -o /feynman/home/dphp/mk277705/work/top/MinitreeTree_raw/ &> Mintree_processing_mu_3J2T1_UL2017_data_process_hadd.out
+# python3 -u local_Minitree_UL_job_submission.py -y UL2017 -l el -r 3J2T0 -data --processing --hadd -j 60 -i /feynman/home/dphp/mk277705/work/top/Tree_crab_jvm/ -o /feynman/home/dphp/mk277705/work/top/MinitreeTree_raw/ &> Mintree_processing_el_3J2T0_UL2017_data_process_hadd.out
+# python3 -u local_Minitree_UL_job_submission.py -y UL2017 -l mu -r 3J2T0 -data --processing --hadd -j 60 -i /feynman/home/dphp/mk277705/work/top/Tree_crab_jvm/ -o /feynman/home/dphp/mk277705/work/top/MinitreeTree_raw/ &> Mintree_processing_mu_3J2T0_UL2017_data_process_hadd.out
+
+# python3 -u local_Minitree_UL_job_submission.py -y UL2017 -l el -r 2J1T1 --exclude_ttbar_fromhadd --hadd -j 30 -i /drf/projets/cms/Mintu/top/Tree_crab_jvm/ -o /drf/projets/cms/Mintu/top/MinitreeTree_crab_raw/ &> Mintree_processing_el_2J1T1_UL2017_MC_hadd.out
+# python3 -u local_Minitree_UL_job_submission.py -y UL2017 -l el -r 2J1T0 --exclude_ttbar_fromhadd --hadd -j 30 -i /drf/projets/cms/Mintu/top/Tree_crab_jvm/ -o /drf/projets/cms/Mintu/top/MinitreeTree_crab_raw/ &> Mintree_processing_el_2J1T0_UL2017_MC_hadd.out
+
+# python3 -u local_Minitree_UL_job_submission.py -y UL2017 -l mu -r 2J1T1 --exclude_ttbar_fromhadd --hadd -j 30 -i /drf/projets/cms/Mintu/top/Tree_crab_jvm/ -o /drf/projets/cms/Mintu/top/MinitreeTree_crab_raw/ &> Mintree_processing_mu_2J1T1_UL2017_MC_hadd.out
+# python3 -u local_Minitree_UL_job_submission.py -y UL2017 -l mu -r 2J1T0 --exclude_ttbar_fromhadd --processing --hadd -j 30 -i /drf/projets/cms/Mintu/top/Tree_crab_jvm/ -o /drf/projets/cms/Mintu/top/MinitreeTree_crab_raw/ &> Mintree_processing_mu_2J1T0_UL2017_MC_processing_hadd.out

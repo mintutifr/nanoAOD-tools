@@ -124,6 +124,58 @@ def fix_hadd_cmd_with_split_postfix(hadd_cmd, base_output_dir, Channel):
 
     return hadd_cmd
 
+def check_files_in_hadd_cmd(hadd_cmd, tree_name='Events'):
+    """
+    Check every input file of a (postfix-fixed) haddnano.py command, in the
+    spirit of check_root_files.py: the file must exist, open without being a
+    zombie, and contain `tree_name`. Placeholders left by
+    fix_hadd_cmd_with_split_postfix for crashed jobs (tree_<num>_Skim.root)
+    show up here as missing files.
+
+    Never exits -- returns (n_good, total_entries, bad_files) where bad_files
+    is a list of (filename, reason).
+    """
+    import ROOT
+    ROOT.gErrorIgnoreLevel = ROOT.kFatal
+
+    tokens = hadd_cmd.split()
+    idx = next(i for i, t in enumerate(tokens) if t.endswith('haddnano.py'))
+    input_files = tokens[idx + 2:]   # tokens[idx+1] is the hadd output file
+    print(f"  output files to check : {len(input_files)}")
+
+    n_good, total_entries, bad_files = 0, 0, []
+
+    def mark_bad(fname, reason):
+        print(f"BAD  {fname}  --  {reason}", flush=True)
+        bad_files.append((fname, reason))
+
+    for fname in input_files:
+        if not os.path.isfile(fname):
+            mark_bad(fname, "file does not exist")
+            continue
+        try:
+            f = ROOT.TFile.Open(fname)
+            if (not f) or f.IsZombie():
+                mark_bad(fname, "could not open file / zombie")
+                continue
+            if f.TestBit(ROOT.TFile.kRecovered):
+                mark_bad(fname, "file was not closed properly (recovered)")
+                f.Close()
+                continue
+            tree = f.Get(tree_name)
+            if not tree:
+                mark_bad(fname, f"tree '{tree_name}' not found in file")
+                f.Close()
+                continue
+            nentries = tree.GetEntries()
+            f.Close()
+            print(f"OK   {fname}  ({nentries} entries)", flush=True)
+            total_entries += nentries
+            n_good += 1
+        except Exception as e:
+            mark_bad(fname, str(e))
+    return n_good, total_entries, bad_files
+
 if __name__ == '__main__':
     import argparse
     parser = argparse.ArgumentParser(description='Process some integers.')
@@ -133,11 +185,14 @@ if __name__ == '__main__':
     parser.add_argument('-data',"--ISDATA", action="store_true", help="enbale this feature to run on data")
     parser.add_argument('-o', '--out_dir', dest='out_dir', type=str, default='/nfs/home/common/RUN2_UL/Minitree_trial/', help="Set Dir for the output files")
     parser.add_argument('-hadd', '--hadd', action="store_true", help="enbale this feature to hadd the output files")
-    parser.add_argument('-channel', '--channel', dest='channel', type=str, nargs='+', default=[], help="Set channel(s) to run on, e.g. --channel Tchannel Tbarchannel")
+    parser.add_argument('-c', '-channel', '--channel', dest='channel', type=str, nargs='+', default=[], help="Set channel(s) to run on, e.g. --channel Tchannel Tbarchannel")
     parser.add_argument('-processing', '--processing', action="store_true", help="enbale this feature to process the files")
     parser.add_argument('-exclude_ttbar_fromhadd', '--exclude_ttbar_fromhadd', action="store_true", help="enbale this feature to exclude ttbar from hadd")
     parser.add_argument('-i', '--input_file_base', dest='input_file_base', type=str, default='/nfs/disk3/lokesh/Tree_crab_lok_jvm/', help="base dir of the JVM-preprocessed trees (output of run_jvm_preprocess.py)")
     parser.add_argument('-j', '--ncores', dest='ncores', type=int, default=15, help="number of parallel processing jobs (cores) to use, default 15")
+    parser.add_argument('-sys', '--sys', dest='sys', action="store_true", default=False, help="enable this feature to run on the systematic samples (Channel_sys) instead of the nominal MC channels")
+    parser.add_argument('-check_output_exists', '--check_output_exists', action="store_true", default=False, help="enable this feature to check if the output for processed files already exist")
+
 
     args = parser.parse_args()
     Lep = args.lepton
@@ -169,7 +224,8 @@ if __name__ == '__main__':
                        'ttbar_FullyLeptonic_QCDinspired', 'ttbar_FullyLeptonic_Gluonmove', 'ttbar_FullyLeptonic_erdON', 'ttbar_FullyLeptonic_TuneCP5up', 'ttbar_FullyLeptonic_TuneCP5down',
                        'ttbar_SemiLeptonic_QCDinspired', 'ttbar_SemiLeptonic_Gluonmove', 'ttbar_SemiLeptonic_erdON', 'ttbar_SemiLeptonic_TuneCP5up', 'ttbar_SemiLeptonic_TuneCP5down'
         ]
-        Channels = Channels_commom + Channel_QCD + Channel_sys
+        Channels = Channels_commom + Channel_QCD
+        if(args.sys): Channels = Channel_sys
         if(input_channel): Channels = input_channel
 
     elif(MC_Data=="data"):
@@ -202,9 +258,10 @@ if __name__ == '__main__':
             #in_files_path = '/nfs/home/common/RUN2_UL/Tree_crab/'+year_folder[year]+'/Data_' + Lep + '/' + Channel + '/**/**/**/**/*.root'
             in_files_path = input_file_base_BASE + year_folder[year]+'/Data_' + Lep + '/' + Channel + '/**/**/**/**/*.root'
 
-       	print(' files being read from '+in_files_path)
         in_files = glob.glob(in_files_path)
-       	print("total file selected : ",len(in_files))
+        if(not args.check_output_exists):
+            print(' input files being read from '+in_files_path)
+            print("total input files selected : ",len(in_files))
        	Hadded_out_file_name = 'Minitree_'+ Channel+'_'+region+'_'+Lep+ '.root '
        	# print(in_files)
        	inputFiles = [i for i in in_files if i != '']
@@ -259,3 +316,28 @@ if __name__ == '__main__':
                 else: exit(0)
             print("runing....", Hadd_N_createoutfile_cmd[Channel],"\n")
             os.system(Hadd_N_createoutfile_cmd[Channel])
+    if(args.check_output_exists):
+        check_summary = {}
+        for Channel in Channels:
+            if(exclude_ttbar_fromhadd and (Channel=='ttbar_SemiLeptonic' or Channel=='ttbar_FullyLeptonic')):
+                print(f"Skipping check for {Channel} as per exclude_ttbar_fromhadd flag","\n")
+                continue
+            print(f"Checking output for {Channel} in {base_output_dir + Channel + '/'}")
+            Hadd_N_createoutfile_cmd[Channel] = fix_hadd_cmd_with_split_postfix(Hadd_N_createoutfile_cmd[Channel], base_output_dir, Channel)
+            n_good, n_events, bad_files = check_files_in_hadd_cmd(Hadd_N_createoutfile_cmd[Channel])
+            check_summary[Channel] = (n_good, n_events, bad_files)
+            if not bad_files:
+                print(f"  ALL OK  : {n_good} files, total events = {n_events}\n")
+            else:
+                print(f"  PROBLEM : {n_good} good files ({n_events} events in good files), {len(bad_files)} bad file(s):")
+                for fname, reason in bad_files:
+                    print(f"     {fname}  --  {reason}")
+                print()
+
+        print("-----------------------------------------    check summary     --------------------------------")
+        print(f"{'Channel':45s} {'good':>6s} {'bad':>5s} {'events(good files)':>20s}  status")
+        for Channel, (n_good, n_events, bad_files) in check_summary.items():
+            status = "OK" if not bad_files else "BAD"
+            print(f"{Channel:45s} {n_good:6d} {len(bad_files):5d} {n_events:20d}  {status}")
+        n_bad_channels = sum(1 for v in check_summary.values() if v[2])
+        print(f"\n{len(check_summary) - n_bad_channels} channel(s) OK, {n_bad_channels} channel(s) with bad/missing files")

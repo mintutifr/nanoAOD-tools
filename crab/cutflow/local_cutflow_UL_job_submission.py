@@ -27,6 +27,8 @@ if __name__ == '__main__':
     parser.add_argument('-data',"--ISDATA", action="store_true", help="enbale this feature to run on data")
     parser.add_argument('-resub',"--ISresub", action="store_true", help="enbale this feature when resubmitting the jobs")
     parser.add_argument('-o', '--out_dir', dest='out_dir', type=str, default='/nfs/home/common/RUN2_UL/Cutflow_crab_crosscheck/', help="Set Dir for the output files")
+    parser.add_argument('-i', '--input_file_base', dest='input_file_base', type=str, default='/nfs/home/common/RUN2_UL/Tree_crab/', help="base dir of the input trees")
+    parser.add_argument('-j', '--ncores', dest='ncores', type=int, default=15, help="number of parallel processing jobs (cores) to use, default 15")
 
     args = parser.parse_args()
 
@@ -37,6 +39,9 @@ if __name__ == '__main__':
     year_folder = {'UL2016preVFP': 'SIXTEEN_preVFP', 'UL2016postVFP': 'SIXTEEN_postVFP', 'UL2017': 'SEVENTEEN', 'UL2018': 'EIGHTEEN'}
     tag =   region+'_'+Lep + '_' + MC_Data + '_' + year
     Out_dir = args.out_dir
+    Input_file_BASE = args.input_file_base
+    print(f'{Out_dir = }')
+    print(f'{Input_file_BASE = }')
     print(args.ISDATA," ",MC_Data)
     if(MC_Data=="mc"):
 	    Channels_commom = ['Tchannel','Tbarchannel','tw_antitop', 'tw_top','Schannel','ttbar_SemiLeptonic','ttbar_FullyLeptonic','WJetsToLNu_0J', 'WJetsToLNu_1J', 'WJetsToLNu_2J', 'WWTo2L2Nu', 'WZTo2Q2L', 'ZZTo2Q2L','DYJetsToLL'] 
@@ -56,7 +61,7 @@ if __name__ == '__main__':
         if(year=='UL2017'): Channels = [ 'Run2017B_'+Lep, 'Run2017C_'+Lep, 'Run2017D_'+Lep, 'Run2017E_'+Lep, 'Run2017F_'+Lep]
         if(year=='UL2018'): Channels = [ 'Run2018A_'+Lep,'Run2018B_'+Lep, 'Run2018C_'+Lep, 'Run2018D_'+Lep] 
 
-    Channels = ['WJetsToLNu_1J']#,'tw_antitop','ttbar_FullyLeptonic','ttbar_SemiLeptonic']#,'WWTo2L2Nu']# + Channel_QCD #[]#, 'ttbar_SemiLeptonic']
+    # Channels = ['WJetsToLNu_1J']#,'tw_antitop','ttbar_FullyLeptonic','ttbar_SemiLeptonic']#,'WWTo2L2Nu']# + Channel_QCD #[]#, 'ttbar_SemiLeptonic']
 
     print(Channels)
 
@@ -68,11 +73,11 @@ if __name__ == '__main__':
        	local_script_output_dir = Out_dir + year_folder[year]+'/'+region+'/'+Lep+'/'+Channel + '/' 
        	os.makedirs(local_script_output_dir+'log/', exist_ok = True)
        	if(MC_Data=="mc"): 
-            in_files = glob.glob('/nfs/home/common/RUN2_UL/Tree_crab/'+year_folder[year]+'/MC/' + Channel + '/**/**/**/**/*.root')
-            print(' files beeing read from /nfs/home/common/RUN2_UL/Tree_crab/'+year_folder[year]+'_new_Mintu/MC/' + Channel + '/**/**/**/**/*.root')
-        elif(MC_Data=="data"):  
-            in_files = glob.glob('/nfs/home/common/RUN2_UL/Tree_crab/'+year_folder[year]+'_new_Mintu/Data_' + Lep + '/' + Channel + '/**/**/**/**/*.root')
-            print(' files beeing read from /nfs/home/common/RUN2_UL/Tree_crab/'+year_folder[year]+'_new_Mintu/Data_' + Lep + '/' + Channel + '/**/**/**/**/*.root')
+            in_files_path = Input_file_BASE + year_folder[year]+'/MC/' + Channel + '/**/**/**/**/*.root'
+        elif(MC_Data=="data"):
+            in_files_path = Input_file_BASE + year_folder[year]+'_new_Mintu/Data_' + Lep + '/' + Channel + '/**/**/**/**/*.root'
+        in_files = glob.glob(in_files_path)
+        print(' files beeing read from ' + in_files_path)
        	print("total file selected : ",len(in_files))
        	Hadded_out_file_name = 'Cutflow_'+ Channel+'_'+region+'_'+Lep+ '.root '
        	print(in_files)
@@ -113,15 +118,15 @@ if __name__ == '__main__':
             #if(i==total_file_in_set): break #switch of test perpose take only two file and the scripts
     print(run_commands)
     print("running ...", len(run_commands),"jobs")
-    #for command in run_commands:
-    #    run_cmd(command)
-    #del run_commands
     #print(Hadd_N_createoutfile_cmd[Channel])
     
-    """pool = mp.Pool(processes=15)
+    total_num_cores = mp.cpu_count()
+    num_cores_Touse = args.ncores
+    print(f"running the processing commands in parallel using {num_cores_Touse} cores out of {total_num_cores}")
+    pool = mp.Pool(processes=num_cores_Touse)
     pool.map(run_cmd, run_commands)
     del run_commands
-    pool.close()"""
+    pool.close()
 
     for Channel in Channels:
         Hadded_out_file_name = 'Cutflow_'+ Channel+'_'+region+'_'+Lep+ '.root '
@@ -131,5 +136,5 @@ if __name__ == '__main__':
                 keyinput = input(Out_dir + year_folder[year]+'/'+region+'/'+Hadded_out_file_name+ '  is exit should delete and recreate enter "yes" other wise press eneter key i will skip the hadd command' )
                 if(keyinput=='yes'):os.system('rm ' + Out_dir + year_folder[year]+'/'+region+'/'+Hadded_out_file_name)
                 else: exit(0)
-        #print("runing....", Hadd_N_createoutfile_cmd[Channel])
-        #os.system(Hadd_N_createoutfile_cmd[Channel])
+        print("runing....", Hadd_N_createoutfile_cmd[Channel])
+        os.system(Hadd_N_createoutfile_cmd[Channel])

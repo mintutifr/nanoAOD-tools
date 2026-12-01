@@ -1,0 +1,2 @@
+# python3 local_cutflow_UL_job_submission.py -l mu -r 2J1T1 -y UL2017 -j 60 -i /drf/projets/cms/Mintu/top/Tree_crab_jvm/ -o /drf/projets/cms/Mintu/top/cutflow_raw/ &> log/log_mu_2J1T1_UL2017.txt 
+python3 local_cutflow_UL_job_submission.py -l el -r 2J1T1 -y UL2017 -j 60 -i /drf/projets/cms/Mintu/top/Tree_crab_jvm/ -o /drf/projets/cms/Mintu/top/cutflow_raw/ &> log/log_el_2J1T1_UL2017.txt 

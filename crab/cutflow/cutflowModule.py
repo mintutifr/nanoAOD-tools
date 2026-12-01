@@ -220,10 +220,11 @@ class cutflow(Module):
                 elSF=0
                 if(self.isMC == True):
                     for electron in electron_id:
-                        if(self.Isolation==True):elSF = create_elSF(self.dataYear,electron.pt,electron.EtaSC,"Tight","noSyst")
-                        elif(self.Isolation==False):elSF = create_elSF(self.dataYear,electron.pt,electron.EtaSC,"Veto","noSyst")
+                        if(self.Isolation==True):elSF_Iso, elSF_Reco= create_elSF(self.dataYear,electron.pt,electron.EtaSC,"Tight","noSyst")
+                        elif(self.Isolation==False):elSF_Iso, elSF_Reco = create_elSF(self.dataYear,electron.pt,electron.EtaSC,"Veto","noSyst")
+                        elSF = elSF_Iso*elSF_Reco
                         self.tight_lep_sel_npvs.Fill(PV_npvs,(self.Xsec_wgt)*LHEWeightSign*PuWeight*PreFireWeight*elSF)
-                #print "elSF : ",elSF, "Integral : ",self.tight_lep_sel_npvs.Integral()," weight : " , (self.Xsec_wgt)*LHEWeightSign*PuWeight*PreFireWeight*elSF," LHE : " , LHEWeightSign
+                # print("elSF : ",elSF," Integral : ",self.tight_lep_sel_npvs.Integral()," weight : " , (self.Xsec_wgt)*LHEWeightSign*PuWeight*PreFireWeight*elSF," LHE : " , LHEWeightSign)
                 if(self.isMC == False):
                     self.tight_lep_sel_npvs.Fill(PV_npvs)
             else:
