@@ -1,0 +1,2 @@
+python3 plot_bwight_effect.py -y UL2017 -d /drf/projets/cms/Mintu/top/cutflow/SEVENTEEN/2J1T1/ -l mu -r 2J1T1
+python3 plot_bwight_effect.py -y UL2017 -d /drf/projets/cms/Mintu/top/cutflow/SEVENTEEN/2J1T1/ -l el -r 2J1T1
