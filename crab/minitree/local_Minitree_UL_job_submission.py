@@ -224,7 +224,7 @@ if __name__ == '__main__':
                        'ttbar_FullyLeptonic_QCDinspired', 'ttbar_FullyLeptonic_Gluonmove', 'ttbar_FullyLeptonic_erdON', 'ttbar_FullyLeptonic_TuneCP5up', 'ttbar_FullyLeptonic_TuneCP5down',
                        'ttbar_SemiLeptonic_QCDinspired', 'ttbar_SemiLeptonic_Gluonmove', 'ttbar_SemiLeptonic_erdON', 'ttbar_SemiLeptonic_TuneCP5up', 'ttbar_SemiLeptonic_TuneCP5down'
         ]
-        Channels = Channels_commom + Channel_QCD
+        Channels = Channels_commom + Channel_QCD + Channel_sys
         if(args.sys): Channels = Channel_sys
         if(input_channel): Channels = input_channel
 
@@ -283,7 +283,7 @@ if __name__ == '__main__':
             infils = infils+fil+" "
             if(fileSetcounter%total_file_in_set==0 or count+1==len(inputFiles)):
                 #infils = infils+"]"
-                run_commands.append(commom_run_cmd + ' -p ' + infils + ' -n ' + str(count+1) +' &> ' + local_script_output_dir + 'log/log_' +str(count+1) + '.txt' )
+                run_commands.append('(' + commom_run_cmd + ' -p ' + infils + ' -n ' + str(count+1) + ') &> ' + local_script_output_dir + 'log/log_' +str(count+1) + '.txt' )
                 fileSetcounter = 0
                 infils = ''
             i=i+1
@@ -294,10 +294,16 @@ if __name__ == '__main__':
         total_num_cores = mp.cpu_count()
         num_cores_Touse = args.ncores
         print(f"running the processing commands in parallel using {num_cores_Touse} cores out of {total_num_cores}")
+        total_jobs = len(run_commands)
+        start_time = time.time()
         pool = mp.Pool(processes=num_cores_Touse)
-        pool.map(run_cmd, run_commands)
+        for done, _ in enumerate(pool.imap_unordered(run_cmd, run_commands), start=1):
+            elapsed = time.time() - start_time
+            remaining = total_jobs - done
+            print(f"[{datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] progress: {done}/{total_jobs} jobs done, {remaining} remaining (elapsed {elapsed:.0f}s)", flush=True)
         del run_commands
         pool.close()
+        pool.join()
 
     if(ishadd):
         for Channel in Channels:

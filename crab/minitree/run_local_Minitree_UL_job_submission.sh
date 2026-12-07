@@ -58,3 +58,9 @@
 
 # python3 -u local_Minitree_UL_job_submission.py -y UL2017 -l mu -r 2J1T1 --exclude_ttbar_fromhadd --hadd -j 30 -i /drf/projets/cms/Mintu/top/Tree_crab_jvm/ -o /drf/projets/cms/Mintu/top/MinitreeTree_crab_raw/ &> Mintree_processing_mu_2J1T1_UL2017_MC_hadd.out
 # python3 -u local_Minitree_UL_job_submission.py -y UL2017 -l mu -r 2J1T0 --exclude_ttbar_fromhadd --processing --hadd -j 30 -i /drf/projets/cms/Mintu/top/Tree_crab_jvm/ -o /drf/projets/cms/Mintu/top/MinitreeTree_crab_raw/ &> Mintree_processing_mu_2J1T0_UL2017_MC_processing_hadd.out
+
+
+## UL2016prevfp
+
+## ULpostVFP
+python3 -u local_Minitree_UL_job_submission.py -y UL2016postVFP -l el -r 2J1T1 --processing --exclude_ttbar_fromhadd --hadd -j 15 -i /nfs/home/common/RUN2_UL/Tree_crab_jvm/ -o /nfs/home/common/RUN2_UL/MinitreeTree_raw/ &> Mintree_MC_processing_haddnonttbar_el_2J1T1_UL2016postVFP.out
