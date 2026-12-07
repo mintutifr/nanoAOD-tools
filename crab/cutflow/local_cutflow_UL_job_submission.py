@@ -123,18 +123,24 @@ if __name__ == '__main__':
     total_num_cores = mp.cpu_count()
     num_cores_Touse = args.ncores
     print(f"running the processing commands in parallel using {num_cores_Touse} cores out of {total_num_cores}")
+    total_jobs = len(run_commands)
+    start_time = time.time()
     pool = mp.Pool(processes=num_cores_Touse)
-    pool.map(run_cmd, run_commands)
+    for done, _ in enumerate(pool.imap_unordered(run_cmd, run_commands), start=1):
+        elapsed = time.time() - start_time
+        remaining = total_jobs - done
+        print(f"[{datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] progress: {done}/{total_jobs} jobs done, {remaining} remaining (elapsed {elapsed:.0f}s)", flush=True)
     del run_commands
     pool.close()
+    pool.join()
 
     for Channel in Channels:
         Hadded_out_file_name = 'Cutflow_'+ Channel+'_'+region+'_'+Lep+ '.root '
         print("check if exists "+Out_dir + year_folder[year]+'/'+region+'/'+ Hadded_out_file_name)
         print(os.path.isfile(Out_dir + year_folder[year]+'/'+region+'/'+Hadded_out_file_name))
         if(os.path.isfile(Out_dir + year_folder[year]+'/'+region+'/'+Hadded_out_file_name)):
-                keyinput = input(Out_dir + year_folder[year]+'/'+region+'/'+Hadded_out_file_name+ '  is exit should delete and recreate enter "yes" other wise press eneter key i will skip the hadd command' )
-                if(keyinput=='yes'):os.system('rm ' + Out_dir + year_folder[year]+'/'+region+'/'+Hadded_out_file_name)
-                else: exit(0)
+                print(Out_dir + year_folder[year]+'/'+region+'/'+Hadded_out_file_name+ '  already exists, deleting and recreating it')
+                # keyinput = input(Out_dir + year_folder[year]+'/'+region+'/'+Hadded_out_file_name+ '  is exit should delete and recreate enter "yes" other wise press eneter key i will skip the hadd command' )
+                os.system('rm ' + Out_dir + year_folder[year]+'/'+region+'/'+Hadded_out_file_name)
         print("runing....", Hadd_N_createoutfile_cmd[Channel])
         os.system(Hadd_N_createoutfile_cmd[Channel])
