@@ -51,8 +51,9 @@ Channels = ['Tchannel', 'Tbarchannel', 'tw_antitop', 'tw_top', 'Schannel',
             'WJetsToLNu_0J', 'WJetsToLNu_1J', 'WJetsToLNu_2J',
             'WWTo2L2Nu', 'WZTo2Q2L', 'ZZTo2Q2L', 'DYJetsToLL',
             'ttbar_SemiLeptonic', 'ttbar_FullyLeptonic']
-if year == 'UL2017':
-    Channels = Channels + ['WJetsToLNu_0J_v2']
+# if year == 'UL2017':
+#     Channels = Channels + ['WJetsToLNu_0J_v2']
+#     Channels.remove('WJetsToLNu_0J')
 Channels = Channels + ['QCD']  # merged QCD file (all pT bins)
 
 
@@ -188,7 +189,7 @@ for i, r in enumerate(vals, start=1):
     txt.DrawLatex(i - 0.5, r + 0.06 * pad, f"{r:.3f}")
 
 cms = getCMSPre_tag(0.11, 0.82, 0.38, 0.89); cms.Draw("same")
-lj = leptonjet_tag(lep, 0.11, 0.76, 0.33, 0.82, region); lj.Draw("same")
+lj = leptonjet_tag(lep, 0.11, 0.76, 0.33, 0.82, str(njets)+'Jets'); lj.Draw("same")
 yl = year_tag(year, 0.55, 0.92, 0.955, 1.0); yl.Draw("same")
 
 os.makedirs(args.out_dir, exist_ok=True)

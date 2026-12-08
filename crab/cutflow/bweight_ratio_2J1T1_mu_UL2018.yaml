@@ -1,0 +1,57 @@
+# ratio = sum(w without bWeight) / sum(w with bWeight), in the N_jets bin of the region
+# input: /nfs/home/common/RUN2_UL/cutflow/EIGHTEEN/2J1T1
+year: UL2018
+lepton: mu
+region: 2J1T1
+njets: 2
+ratio:
+  Tchannel: 1.043251
+  Tbarchannel: 1.044178
+  tw_antitop: 1.022201
+  tw_top: 1.022381
+  Schannel: 1.045356
+  WJetsToLNu_0J: 1.022577
+  WJetsToLNu_1J: 1.060477
+  WJetsToLNu_2J: 1.045199
+  WWTo2L2Nu: 0.964743
+  WZTo2Q2L: 1.030938
+  ZZTo2Q2L: 1.031083
+  DYJetsToLL: 1.021002
+  ttbar_SemiLeptonic: 1.028596
+  ttbar_FullyLeptonic: 1.006913
+  QCD: 0.974481
+  Total: 1.036499
+sumw_WO_bWeight:
+  Tchannel: 154955
+  Tbarchannel: 99377.2
+  tw_antitop: 101423
+  tw_top: 116181
+  Schannel: 6587.81
+  WJetsToLNu_0J: 2.77769e+06
+  WJetsToLNu_1J: 2.72209e+07
+  WJetsToLNu_2J: 9.54126e+06
+  WWTo2L2Nu: 45082.1
+  WZTo2Q2L: 6917.3
+  ZZTo2Q2L: 4963.73
+  DYJetsToLL: 4.5256e+06
+  ttbar_SemiLeptonic: 414374
+  ttbar_FullyLeptonic: 273861
+  QCD: 8.9958e+06
+  Total: 5.4285e+07
+sumw_W_bWeight:
+  Tchannel: 148531
+  Tbarchannel: 95172.6
+  tw_antitop: 99220.3
+  tw_top: 113638
+  Schannel: 6301.98
+  WJetsToLNu_0J: 2.71637e+06
+  WJetsToLNu_1J: 2.56686e+07
+  WJetsToLNu_2J: 9.12866e+06
+  WWTo2L2Nu: 46729.7
+  WZTo2Q2L: 6709.72
+  ZZTo2Q2L: 4814.09
+  DYJetsToLL: 4.43251e+06
+  ttbar_SemiLeptonic: 402854
+  ttbar_FullyLeptonic: 271980
+  QCD: 9.23137e+06
+  Total: 5.23734e+07
