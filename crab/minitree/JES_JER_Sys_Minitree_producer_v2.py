@@ -2,9 +2,33 @@ import os
 import math
 import ROOT
 import uproot
+import yaml
 import numpy as np
 from foxwol_n_fourmomentumSolver import solveNu4Momentum
 import multiprocessing as mp
+
+# Per-channel bWeight normalization ratio: new bWeight = ratio * bWeight.
+_bweight_ratio_cache = {}
+
+def get_bweight_ratio(channel, year, lep, region):
+    if "Data" in channel:
+        return 1.0
+    key = (year, lep, region)
+    if key not in _bweight_ratio_cache:
+        ratio_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'cutflow')
+        fpath = os.path.join(ratio_dir, f"bweight_ratio_{region}_{lep}_{year}.yaml")
+        with open(fpath) as f:
+            content = yaml.safe_load(f)
+        _bweight_ratio_cache[key] = {ch: float(r) for ch, r in content["ratio"].items() if ch != "Total"}
+    ratios = _bweight_ratio_cache[key]
+    if channel in ratios:
+        return ratios[channel]
+    # longest nominal channel name that prefixes this one (sys / Alt samples)
+    base = max((ch for ch in ratios if channel.startswith(ch + "_")), key=len, default=None)
+    if base is not None:
+        return ratios[base]
+    print(f"[bweight_ratio] WARNING: no ratio for {channel} ({year}, {lep}); using 1.0")
+    return 1.0
 
 def calculate_top_quark_momentum(MuonPt, MuonEta, MuonPhi, MuonM, met, metphi, bJetMass, bJetPt, bJetEta, bJetPhi):
     # Step 1: Create Muon 4-momentum (muon4V)
@@ -72,8 +96,14 @@ def process_channel(args):
 
     nentries = len(arrays["nbjet_sel"])
 
+    # Scale bWeight and its per-jes variations by the per-channel normalization ratio
+    bweight_ratio_channel = get_bweight_ratio(channel, year, lep, "2J1T1")
+    print(f"Scaling bWeight_jes variations for {channel} ({year}, {lep}) by {bweight_ratio_channel}")
+    arrays["bWeight_jes_variation_up"] = arrays["bWeight_jes_variation_up"] * bweight_ratio_channel
+    arrays["bWeight_jes_variation_down"] = arrays["bWeight_jes_variation_down"] * bweight_ratio_channel
+
     os.makedirs(out_dir, exist_ok=True)
-    output_file_name = f"{out_dir}/JERtree_{year}_{channel}_2J1T1_{lep}_v2_fast.root"
+    output_file_name = f"{out_dir}/JERtree_{year}_{channel}_2J1T1_{lep}.root"
     output_file = ROOT.TFile(output_file_name, "RECREATE")
     output_tree = ROOT.TTree("Events", "JER systematics")
 
@@ -99,6 +129,9 @@ def process_channel(args):
         branches[f"bWeight_{jes}_down"] = np.zeros(1, dtype=float)
         output_tree.Branch(f"bWeight_{jes}_up",   branches[f"bWeight_{jes}_up"],   f"bWeight_{jes}_up/D")
         output_tree.Branch(f"bWeight_{jes}_down", branches[f"bWeight_{jes}_down"], f"bWeight_{jes}_down/D")
+
+    branches["bWeight_ratio"] = np.zeros(1, dtype=float)
+    output_tree.Branch("bWeight_ratio", branches["bWeight_ratio"], "bWeight_ratio/D")
 
     lepton_pt_arr = arrays["ElectronPt"] if "el" in lep else arrays["MuonPt"]
     lepton_eta_arr = arrays["ElectronEta"] if "el" in lep else arrays["MuonEta"]
@@ -155,6 +188,7 @@ def process_channel(args):
         for idx, jes in enumerate(jes_names):
             branches[f"bWeight_{jes}_up"][0]   = bwgt_up[idx]
             branches[f"bWeight_{jes}_down"][0] = bwgt_down[idx]
+        branches["bWeight_ratio"][0] = bweight_ratio_channel
 
         output_tree.Fill()
 
